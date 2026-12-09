@@ -5,12 +5,14 @@ import FaqSection from '../components/sections/FaqSection';
 import ClosingAndFooter from '../components/sections/ClosingAndFooter';
 
 interface HomePageProps {
+  heroTheme?: 'dark' | 'light';
   onHeroProgress?: (progress: number) => void;
   onNavigateTarget: (route: '/' | '/destaques', hash?: string) => void;
   onScrollToId: (id: string) => void;
 }
 
 export default function HomePage({
+  heroTheme = 'dark',
   onHeroProgress,
   onNavigateTarget,
   onScrollToId,
@@ -21,15 +23,23 @@ export default function HomePage({
     onNavigateTarget(route, hashPart);
   };
 
+  const sheetShadow =
+    heroTheme === 'light'
+      ? 'shadow-[0_-18px_48px_rgba(7,21,39,0.08)]'
+      : 'shadow-[0_-28px_60px_rgba(3,10,13,0.42)]';
+
   return (
     <main id="conteudo">
       <HeroLaptopStage
+        theme={heroTheme}
         onExplorePlatform={() => onScrollToId('diferenciais')}
         onHeroProgress={onHeroProgress}
       />
 
       {/* Light Glassmorphism Content Sheet overlapping Hero bottom */}
-      <div className="light-glass-canvas relative z-10 -mt-10 rounded-t-[36px] border-t border-white/90 shadow-[0_-28px_60px_rgba(3,10,13,0.42)] sm:rounded-t-[44px]">
+      <div
+        className={`light-glass-canvas relative z-10 -mt-10 rounded-t-[36px] border-t border-white/90 sm:rounded-t-[44px] ${sheetShadow}`}
+      >
         <WorkspaceSpotlight />
         <PricingSection onScrollToPlan={(planId) => onScrollToId(planId)} />
         <FaqSection onInternalLinkClick={handleInternalFaqLink} />

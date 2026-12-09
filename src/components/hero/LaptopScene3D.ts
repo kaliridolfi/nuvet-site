@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 export interface LaptopProjectionMetrics {
   lidX: number;
@@ -19,21 +21,27 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
-function createKeyboardDeckTexture(): THREE.CanvasTexture {
+function createKeyboardDeckTexture(theme: 'dark' | 'light'): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 680;
   const ctx = canvas.getContext('2d')!;
+  const isLight = theme === 'light';
 
   // Anodized deck surface
   const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
-  bg.addColorStop(0, '#0e1718');
-  bg.addColorStop(1, '#091012');
+  if (isLight) {
+    bg.addColorStop(0, '#e3ebef');
+    bg.addColorStop(1, '#cfd9e0');
+  } else {
+    bg.addColorStop(0, '#0e1718');
+    bg.addColorStop(1, '#091012');
+  }
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   // Speaker grilles subtle dot pattern
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+  ctx.fillStyle = isLight ? 'rgba(15, 23, 42, 0.22)' : 'rgba(0, 0, 0, 0.55)';
   for (const sideX of [48, 920]) {
     for (let y = 76; y < 340; y += 11) {
       for (let x = sideX; x < sideX + 56; x += 11) {
@@ -49,11 +57,11 @@ function createKeyboardDeckTexture(): THREE.CanvasTexture {
   const kbY = 58;
   const kbW = 772;
   const kbH = 304;
-  ctx.fillStyle = '#060a0b';
+  ctx.fillStyle = isLight ? '#b8c5ce' : '#060a0b';
   ctx.beginPath();
   ctx.roundRect(kbX, kbY, kbW, kbH, 14);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(0, 191, 165, 0.14)';
+  ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.14)' : 'rgba(0, 191, 165, 0.14)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
@@ -80,15 +88,20 @@ function createKeyboardDeckTexture(): THREE.CanvasTexture {
     row.forEach((units) => {
       const keyW = units * unitWidth;
       const keyGrad = ctx.createLinearGradient(0, keyY, 0, keyY + rowHeight);
-      keyGrad.addColorStop(0, '#162324');
-      keyGrad.addColorStop(1, '#0d1517');
+      if (isLight) {
+        keyGrad.addColorStop(0, '#2a3542');
+        keyGrad.addColorStop(1, '#1a232e');
+      } else {
+        keyGrad.addColorStop(0, '#162324');
+        keyGrad.addColorStop(1, '#0d1517');
+      }
       ctx.fillStyle = keyGrad;
       ctx.beginPath();
       ctx.roundRect(cursorX, keyY, keyW, rowHeight, 6);
       ctx.fill();
 
-      // Subtle top rim reflection + teal-tinted key glow
-      ctx.strokeStyle = 'rgba(124, 234, 217, 0.12)';
+      // Subtle top rim reflection
+      ctx.strokeStyle = isLight ? 'rgba(255, 255, 255, 0.14)' : 'rgba(124, 234, 217, 0.12)';
       ctx.lineWidth = 1;
       ctx.stroke();
       cursorX += keyW + gap;
@@ -101,19 +114,177 @@ function createKeyboardDeckTexture(): THREE.CanvasTexture {
   const tpX = (canvas.width - tpW) / 2;
   const tpY = 402;
   const tpGrad = ctx.createLinearGradient(tpX, tpY, tpX, tpY + tpH);
-  tpGrad.addColorStop(0, '#131f21');
-  tpGrad.addColorStop(1, '#0b1315');
+  if (isLight) {
+    tpGrad.addColorStop(0, '#d8e2e8');
+    tpGrad.addColorStop(1, '#cad6de');
+  } else {
+    tpGrad.addColorStop(0, '#131f21');
+    tpGrad.addColorStop(1, '#0b1315');
+  }
   ctx.fillStyle = tpGrad;
   ctx.beginPath();
   ctx.roundRect(tpX, tpY, tpW, tpH, 16);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(124, 234, 217, 0.16)';
+  ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.16)' : 'rgba(124, 234, 217, 0.16)';
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
+}
+
+function drawNuvetEmblemPath(ctx: CanvasRenderingContext2D, cx: number, cy: number, scale: number) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
+
+  // Minimalist NUVET cloud + ascending pulse arrow silhouette
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 6.5;
+
+  // Outer cloud arc
+  ctx.beginPath();
+  ctx.moveTo(-42, 22);
+  ctx.bezierCurveTo(-60, 22, -68, 8, -62, -6);
+  ctx.bezierCurveTo(-56, -18, -42, -20, -34, -14);
+  ctx.bezierCurveTo(-30, -34, -10, -44, 10, -36);
+  ctx.bezierCurveTo(24, -30, 32, -16, 30, -4);
+  ctx.stroke();
+
+  // Bottom cloud return + right lobe
+  ctx.beginPath();
+  ctx.moveTo(42, -2);
+  ctx.bezierCurveTo(56, 0, 62, 14, 52, 22);
+  ctx.lineTo(-14, 22);
+  ctx.stroke();
+
+  // Ascending pulse arrow
+  ctx.beginPath();
+  ctx.moveTo(-36, 22);
+  ctx.lineTo(-10, -4);
+  ctx.lineTo(4, 10);
+  ctx.lineTo(44, -30);
+  ctx.stroke();
+
+  // Arrowhead
+  ctx.beginPath();
+  ctx.moveTo(28, -32);
+  ctx.lineTo(46, -32);
+  ctx.lineTo(46, -14);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function createLidBackMaps(theme: 'dark' | 'light'): {
+  colorMap: THREE.CanvasTexture;
+  roughnessMap: THREE.CanvasTexture;
+  bumpMap: THREE.CanvasTexture;
+} {
+  const w = 1024;
+  const h = 640;
+  const isLight = theme === 'light';
+
+  // 1. Albedo / Brushed Aluminum Color Map
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = w;
+  colorCanvas.height = h;
+  const cCtx = colorCanvas.getContext('2d')!;
+
+  const baseGrad = cCtx.createLinearGradient(0, 0, 0, h);
+  if (isLight) {
+    baseGrad.addColorStop(0, '#e3eaef');
+    baseGrad.addColorStop(0.45, '#d5dfe6');
+    baseGrad.addColorStop(1, '#c3cfd9');
+  } else {
+    baseGrad.addColorStop(0, '#1e2b31');
+    baseGrad.addColorStop(0.5, '#131d22');
+    baseGrad.addColorStop(1, '#0b1216');
+  }
+  cCtx.fillStyle = baseGrad;
+  cCtx.fillRect(0, 0, w, h);
+
+  // Subtle radial sheen in center of lid
+  const radial = cCtx.createRadialGradient(w * 0.5, h * 0.45, 30, w * 0.5, h * 0.45, w * 0.55);
+  radial.addColorStop(0, isLight ? 'rgba(255,255,255,0.22)' : 'rgba(56,189,248,0.06)');
+  radial.addColorStop(1, 'rgba(0,0,0,0)');
+  cCtx.fillStyle = radial;
+  cCtx.fillRect(0, 0, w, h);
+
+  // Brushed metal horizontal grain
+  for (let i = 0; i < 620; i++) {
+    const y = (i / 620) * h;
+    const alpha = (i % 7 === 0 ? 0.045 : 0.018) * (isLight ? 0.9 : 1.0);
+    cCtx.fillStyle = i % 2 === 0 ? `rgba(255,255,255,${alpha})` : `rgba(0,0,0,${alpha})`;
+    cCtx.fillRect(0, y, w, 1);
+  }
+
+  // Chamfered perimeter rim line
+  cCtx.strokeStyle = isLight ? 'rgba(255,255,255,0.65)' : 'rgba(124,234,217,0.16)';
+  cCtx.lineWidth = 3;
+  cCtx.beginPath();
+  cCtx.roundRect(22, 22, w - 44, h - 44, 24);
+  cCtx.stroke();
+
+  cCtx.strokeStyle = isLight ? 'rgba(15,23,42,0.10)' : 'rgba(0,0,0,0.45)';
+  cCtx.lineWidth = 2;
+  cCtx.beginPath();
+  cCtx.roundRect(25, 25, w - 50, h - 50, 22);
+  cCtx.stroke();
+
+  // Subtle engraved NUVET emblem centered on lid
+  cCtx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.20)' : 'rgba(184, 245, 234, 0.24)';
+  drawNuvetEmblemPath(cCtx, w * 0.5, h * 0.52, 1.45);
+
+  // 2. Roughness Map (satin brushed aluminum vs mirror-polished emblem & edge)
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = w;
+  roughCanvas.height = h;
+  const rCtx = roughCanvas.getContext('2d')!;
+  rCtx.fillStyle = isLight ? 'rgb(138, 138, 138)' : 'rgb(120, 120, 120)';
+  rCtx.fillRect(0, 0, w, h);
+
+  for (let i = 0; i < 400; i++) {
+    const y = (i / 400) * h;
+    const v = i % 2 === 0 ? 148 : 114;
+    rCtx.fillStyle = `rgba(${v},${v},${v},0.35)`;
+    rCtx.fillRect(0, y, w, 1.2);
+  }
+
+  // Lower roughness (glossier) on engraved emblem & rim bevel
+  rCtx.strokeStyle = 'rgb(34, 34, 34)';
+  rCtx.lineWidth = 3;
+  rCtx.beginPath();
+  rCtx.roundRect(22, 22, w - 44, h - 44, 24);
+  rCtx.stroke();
+  rCtx.strokeStyle = 'rgb(28, 28, 28)';
+  drawNuvetEmblemPath(rCtx, w * 0.5, h * 0.52, 1.45);
+
+  // 3. Bump Map (micro-grain + recessed emblem groove)
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = w;
+  bumpCanvas.height = h;
+  const bCtx = bumpCanvas.getContext('2d')!;
+  bCtx.fillStyle = 'rgb(128, 128, 128)';
+  bCtx.fillRect(0, 0, w, h);
+
+  for (let i = 0; i < 400; i++) {
+    const y = (i / 400) * h;
+    const v = i % 2 === 0 ? 136 : 120;
+    bCtx.fillStyle = `rgb(${v},${v},${v})`;
+    bCtx.fillRect(0, y, w, 1);
+  }
+  bCtx.strokeStyle = 'rgb(92, 92, 92)';
+  drawNuvetEmblemPath(bCtx, w * 0.5, h * 0.52, 1.45);
+
+  const colorMap = new THREE.CanvasTexture(colorCanvas);
+  colorMap.colorSpace = THREE.SRGBColorSpace;
+  const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+
+  return { colorMap, roughnessMap, bumpMap };
 }
 
 export class LaptopScene3D {
@@ -126,6 +297,12 @@ export class LaptopScene3D {
   private streakMaterial: THREE.LineBasicMaterial;
   private screenTexture: THREE.Texture | null = null;
   private deckTexture: THREE.CanvasTexture;
+  private lidMaps: {
+    colorMap: THREE.CanvasTexture;
+    roughnessMap: THREE.CanvasTexture;
+    bumpMap: THREE.CanvasTexture;
+  };
+  private envRenderTarget: THREE.WebGLRenderTarget;
   private width = 1;
   private height = 1;
 
@@ -136,7 +313,8 @@ export class LaptopScene3D {
   private deckCenterAnchor = new THREE.Object3D();
   private deckBottomAnchor = new THREE.Object3D();
 
-  constructor(container: HTMLElement) {
+  constructor(container: HTMLElement, theme: 'dark' | 'light' = 'dark') {
+    const isLight = theme === 'light';
     this.width = container.clientWidth || window.innerWidth;
     this.height = container.clientHeight || window.innerHeight;
 
@@ -156,22 +334,30 @@ export class LaptopScene3D {
     this.renderer.domElement.style.display = 'block';
 
     this.scene = new THREE.Scene();
+
+    // Studio environment reflections so brushed aluminum catches sliding highlights as lid moves
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    this.envRenderTarget = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    this.scene.environment = this.envRenderTarget.texture;
+    this.scene.environmentIntensity = isLight ? 0.72 : 0.62;
+    pmrem.dispose();
+
     this.camera = new THREE.PerspectiveCamera(32, this.width / this.height, 0.1, 60);
     this.updateCameraDistance();
 
-    // Lighting tailored to anodized dark aluminum + NUVET teal/blue rim highlights
-    const ambient = new THREE.AmbientLight('#c7e6e2', 0.85);
+    // Lighting tailored to anodized aluminum + NUVET teal/blue rim highlights
+    const ambient = new THREE.AmbientLight(isLight ? '#ffffff' : '#c7e6e2', isLight ? 1.35 : 0.85);
     this.scene.add(ambient);
 
-    const topKey = new THREE.DirectionalLight('#ffffff', 1.6);
+    const topKey = new THREE.DirectionalLight('#ffffff', isLight ? 2.1 : 1.6);
     topKey.position.set(1.5, 4.5, 3.2);
     this.scene.add(topKey);
 
-    const tealRim = new THREE.DirectionalLight('#00bfa5', 1.7);
+    const tealRim = new THREE.DirectionalLight('#00bfa5', isLight ? 1.1 : 1.7);
     tealRim.position.set(-3.2, 2.1, -1.2);
     this.scene.add(tealRim);
 
-    const blueRim = new THREE.DirectionalLight('#087fc2', 2.6);
+    const blueRim = new THREE.DirectionalLight('#087fc2', isLight ? 1.4 : 2.6);
     blueRim.position.set(3.4, 1.5, -1.6);
     this.scene.add(blueRim);
 
@@ -197,7 +383,7 @@ export class LaptopScene3D {
     const streakGeo = new THREE.BufferGeometry();
     streakGeo.setAttribute('position', new THREE.Float32BufferAttribute(streakPositions, 3));
     this.streakMaterial = new THREE.LineBasicMaterial({
-      color: '#66d9ff',
+      color: isLight ? '#087fc2' : '#66d9ff',
       transparent: true,
       opacity: 0,
     });
@@ -209,9 +395,9 @@ export class LaptopScene3D {
     this.scene.add(this.laptopGroup);
 
     const chassisMaterial = new THREE.MeshStandardMaterial({
-      color: '#111c1e',
-      metalness: 0.78,
-      roughness: 0.28,
+      color: isLight ? '#d8e2e8' : '#152026',
+      metalness: isLight ? 0.72 : 0.84,
+      roughness: isLight ? 0.34 : 0.32,
     });
 
     const lidWidth = 3.36;
@@ -219,26 +405,38 @@ export class LaptopScene3D {
     const baseDepth = 2.22;
     const baseThickness = 0.072;
 
-    // Base chassis
-    const baseGeo = new THREE.BoxGeometry(lidWidth, baseThickness, baseDepth);
+    // Base chassis with smooth unibody rounded corners
+    const baseGeo = new RoundedBoxGeometry(lidWidth, baseThickness, baseDepth, 4, 0.024);
     const baseMesh = new THREE.Mesh(baseGeo, chassisMaterial);
     this.laptopGroup.add(baseMesh);
 
+    // Front thumb notch recess (visual cue for opening lid)
+    const notchMesh = new THREE.Mesh(
+      new RoundedBoxGeometry(0.46, 0.022, 0.036, 2, 0.008),
+      new THREE.MeshStandardMaterial({
+        color: isLight ? '#9aa9b5' : '#080e12',
+        metalness: 0.7,
+        roughness: 0.4,
+      })
+    );
+    notchMesh.position.set(0, baseThickness * 0.38, baseDepth * 0.5 - 0.004);
+    this.laptopGroup.add(notchMesh);
+
     // Subtle front aluminum bevel strip so closed laptop catches light at scroll=0
-    const frontRimGeo = new THREE.BoxGeometry(lidWidth * 0.996, 0.018, 0.03);
+    const frontRimGeo = new THREE.BoxGeometry(lidWidth * 0.96, 0.014, 0.022);
     const frontRimMat = new THREE.MeshStandardMaterial({
-      color: '#24b6d4',
-      metalness: 0.85,
+      color: isLight ? '#b4d6e4' : '#24b6d4',
+      metalness: 0.82,
       roughness: 0.22,
       emissive: '#087fc2',
-      emissiveIntensity: 0.34,
+      emissiveIntensity: isLight ? 0.1 : 0.32,
     });
     const frontRim = new THREE.Mesh(frontRimGeo, frontRimMat);
-    frontRim.position.set(0, baseThickness * 0.48, baseDepth * 0.5);
+    frontRim.position.set(0, baseThickness * 0.45, baseDepth * 0.5 - 0.004);
     this.laptopGroup.add(frontRim);
 
     // Keyboard + Trackpad Deck Plane
-    this.deckTexture = createKeyboardDeckTexture();
+    this.deckTexture = createKeyboardDeckTexture(theme);
     const deckMat = new THREE.MeshStandardMaterial({
       map: this.deckTexture,
       roughness: 0.55,
@@ -271,11 +469,31 @@ export class LaptopScene3D {
     );
     this.lidPivot.add(hingeMesh);
 
-    // Lid Aluminum Backplate
-    const lidGeo = new THREE.BoxGeometry(lidWidth, lidHeight, 0.045);
+    // Lid Aluminum Unibody Shell with rounded corners
+    const lidGeo = new RoundedBoxGeometry(lidWidth, lidHeight, 0.048, 4, 0.02);
     const lidMesh = new THREE.Mesh(lidGeo, chassisMaterial);
-    lidMesh.position.set(0, lidHeight * 0.5, -0.022);
+    lidMesh.position.set(0, lidHeight * 0.5, -0.024);
     this.lidPivot.add(lidMesh);
+
+    // Brushed Aluminum Backplate Plane (PBR color + roughness + bump + engraved NUVET emblem)
+    this.lidMaps = createLidBackMaps(theme);
+    const lidBackMat = new THREE.MeshStandardMaterial({
+      map: this.lidMaps.colorMap,
+      roughnessMap: this.lidMaps.roughnessMap,
+      bumpMap: this.lidMaps.bumpMap,
+      bumpScale: 0.008,
+      metalness: isLight ? 0.72 : 0.85,
+      roughness: isLight ? 0.42 : 0.38,
+    });
+    const lidBackPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(lidWidth * 0.978, lidHeight * 0.968),
+      lidBackMat
+    );
+    lidBackPlane.position.set(0, lidHeight * 0.5, -0.049);
+    // Flip Y & Z so emblem & brushed top/bottom orient cleanly when lid rests closed toward viewer
+    lidBackPlane.rotation.y = Math.PI;
+    lidBackPlane.rotation.z = Math.PI;
+    this.lidPivot.add(lidBackPlane);
 
     // Glossy Dark Bezel
     const bezelGeo = new THREE.PlaneGeometry(lidWidth * 0.975, lidHeight * 0.965);
@@ -367,10 +585,10 @@ export class LaptopScene3D {
     const openAngle = -0.11;
     this.lidPivot.rotation.x = THREE.MathUtils.lerp(closedAngle, openAngle, open);
 
-    // Laptop rises from bottom edge (barely peeking rim at p=0) into balanced showcase beneath header
+    // Laptop rises from bottom edge (peeking brushed lid & thumb notch at p=0) into showcase
     this.laptopGroup.position.set(
       0,
-      THREE.MathUtils.lerp(-2.22, -0.88, rise),
+      THREE.MathUtils.lerp(-2.36, -0.88, rise),
       THREE.MathUtils.lerp(-0.5, 0.0, rise)
     );
     this.laptopGroup.rotation.x = THREE.MathUtils.lerp(0.18, 0.12, rise);
@@ -407,6 +625,10 @@ export class LaptopScene3D {
 
   public dispose() {
     this.deckTexture.dispose();
+    this.lidMaps.colorMap.dispose();
+    this.lidMaps.roughnessMap.dispose();
+    this.lidMaps.bumpMap.dispose();
+    this.envRenderTarget.dispose();
     this.screenTexture?.dispose();
     this.streakMaterial.dispose();
     this.renderer.dispose();

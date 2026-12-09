@@ -11,9 +11,11 @@ function staticSubroutesPlugin(): Plugin {
       const distDir = path.resolve(process.cwd(), 'dist');
       const indexHtml = path.join(distDir, 'index.html');
       if (!fs.existsSync(indexHtml)) return;
-      const destaquesDir = path.join(distDir, 'destaques');
-      fs.mkdirSync(destaquesDir, { recursive: true });
-      fs.copyFileSync(indexHtml, path.join(destaquesDir, 'index.html'));
+      for (const route of ['destaques', 'v2']) {
+        const subDir = path.join(distDir, route);
+        fs.mkdirSync(subDir, { recursive: true });
+        fs.copyFileSync(indexHtml, path.join(subDir, 'index.html'));
+      }
     },
   };
 }
