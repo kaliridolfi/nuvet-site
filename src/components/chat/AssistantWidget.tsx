@@ -73,6 +73,20 @@ export default function AssistantWidget({ onNavigateTarget }: AssistantWidgetPro
     }
     if (
       !directTopic &&
+      /\bwhatsapp\b/.test(normalized) &&
+      /\b(suporte|atendimento|contato|falar|equipe|humano|problema|erro)\b/.test(normalized)
+    ) {
+      directTopic = 'suporte';
+    } else if (
+      !directTopic &&
+      /\b(whatsapp|notificac|aviso|avisos|lembrete|lembretes|coexistencia|aceito avisos)\b/.test(
+        normalized
+      )
+    ) {
+      directTopic = 'whatsapp-avisos';
+    }
+    if (
+      !directTopic &&
       /\b(precos?|valores?|quanto custa|mensalidade|custos?|armazenamento|franquias?|quotas?)\b/.test(
         normalized
       ) &&
@@ -130,6 +144,7 @@ export default function AssistantWidget({ onNavigateTarget }: AssistantWidgetPro
   const suggestedTopics = [
     { id: 'planos', label: 'Planos e valores' },
     { id: 'agenda', label: 'Como funciona a Agenda?' },
+    { id: 'whatsapp-avisos', label: 'Avisos no WhatsApp' },
     { id: 'internacao', label: 'Quais planos incluem Internação?' },
     { id: 'volantes', label: 'Recursos para Volantes' },
     { id: 'ia', label: 'Áudio e SOAP' },

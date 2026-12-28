@@ -9,6 +9,7 @@ const PILLARS = [
   'Acompanhar',
   'Cuidar',
   'Agenda e Escala',
+  'Avisos via WhatsApp',
   'Internação',
   'Áudio + SOAP IA',
   'Portal do Tutor',

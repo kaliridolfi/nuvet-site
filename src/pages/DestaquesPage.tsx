@@ -4,6 +4,8 @@ import {
   ArrowLeft,
   ArrowUpRight,
   CheckCircle2,
+  Info,
+  MessageCircle,
   Mic,
   Smartphone,
 } from 'lucide-react';
@@ -12,7 +14,10 @@ import {
   LINKS,
   PET_AGENTS,
   PLATFORM_TABS,
+  WHATSAPP_JOURNEY_STEPS,
+  type WhatsAppPersonaId,
 } from '../data/nuvetContent';
+import WhatsAppPhoneSimulator from '../components/sections/WhatsAppPhoneSimulator';
 import ClosingAndFooter from '../components/sections/ClosingAndFooter';
 
 interface DestaquesPageProps {
@@ -22,6 +27,7 @@ interface DestaquesPageProps {
 
 const SHORTCUTS = [
   { id: 'agenda', label: 'Agenda' },
+  { id: 'whatsapp', label: 'Avisos WhatsApp' },
   { id: 'internacao', label: 'Internação' },
   { id: 'volantes', label: 'Veterinários volantes' },
   { id: 'audio-ia', label: 'Áudio e SOAP' },
@@ -35,6 +41,7 @@ export default function DestaquesPage({
   onScrollToId,
 }: DestaquesPageProps) {
   const [agendaView, setAgendaView] = useState<(typeof AGENDA_VIEWS)[number]['id']>('day');
+  const [whatsappPersona, setWhatsappPersona] = useState<WhatsAppPersonaId>('tutor');
   const [platformTab, setPlatformTab] = useState<(typeof PLATFORM_TABS)[number]['id']>('agenda');
   const [selectedPet, setSelectedPet] = useState<(typeof PET_AGENTS)[number]['id']>('cachorro');
   const [activeShortcut, setActiveShortcut] = useState<string>('agenda');
@@ -74,7 +81,7 @@ export default function DestaquesPage({
       <section
         id="destaques-intro"
         aria-labelledby="highlights-title"
-        className="relative isolate overflow-hidden bg-[#030a0d] pt-28 pb-24 text-white sm:pt-32 sm:pb-28"
+        className="relative isolate overflow-hidden bg-[#030a0d] pt-36 pb-24 text-white sm:pt-40 sm:pb-28"
       >
         <picture aria-hidden="true" className="pointer-events-none absolute inset-0 -z-20">
           <source
@@ -252,7 +259,95 @@ export default function DestaquesPage({
           </div>
         </section>
 
-        {/* 2. Internação */}
+        {/* 2. Avisos automáticos no WhatsApp */}
+        <section
+          id="whatsapp"
+          aria-labelledby="whatsapp-destaques-title"
+          className="py-16 sm:py-24"
+        >
+          <div className="wrap">
+            <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-2xl">
+                <p className="glass-chip inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-bold tracking-[0.14em] text-[#007f73] uppercase">
+                  <MessageCircle className="h-3.5 w-3.5 text-[#007f73]" />
+                  AVISOS AUTOMÁTICOS · WHATSAPP OFICIAL DA META
+                </p>
+                <h2
+                  id="whatsapp-destaques-title"
+                  className="mt-4 text-[clamp(1.9rem,3.4vw,3rem)] font-bold leading-[1.1] text-[#0f172a]"
+                >
+                  A clínica avisa na hora certa.{' '}
+                  <em className="not-italic brand-text-gradient">Sem perder o celular.</em>
+                </h2>
+              </div>
+              <p className="max-w-md text-[15.5px] leading-relaxed text-[#334155]">
+                No modo coexistência oficial da Meta, o mesmo número continua ativo no WhatsApp
+                Business da unidade enquanto a NUVET envia confirmações, remarcações, cancelamentos
+                e lembretes de consulta e vacina.
+              </p>
+            </header>
+
+            <div className="mt-10 grid items-start gap-8 lg:grid-cols-12">
+              <div className="lg:col-span-7">
+                <WhatsAppPhoneSimulator
+                  activePersonaId={whatsappPersona}
+                  onPersonaChange={setWhatsappPersona}
+                  showPersonaTabs
+                />
+              </div>
+
+              <div className="space-y-4 lg:col-span-5">
+                <div className="space-y-3">
+                  {WHATSAPP_JOURNEY_STEPS.map((step) => (
+                    <article key={step.number} className="glass-panel rounded-2xl p-5">
+                      <span className="font-mono text-xs font-bold text-[#007f73]">
+                        {step.number}
+                      </span>
+                      <h3 className="mt-1 text-[17px] font-bold text-[#0f172a]">{step.title}</h3>
+                      <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#334155]">
+                        {step.description}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+
+                <div className="glass-panel rounded-2xl border-[#00bfa5]/30 p-5">
+                  <p className="text-[13.5px] leading-relaxed text-[#334155]">
+                    <strong>Incluído nos quatro planos</strong> (Volante Single, Volante Team,
+                    Clínicas e hospitais Premium e Black), sem cobrança extra da NUVET por mensagem.
+                  </p>
+                  <p className="mt-2.5 flex items-start gap-2 text-[12.5px] leading-relaxed text-[#55687a]">
+                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#007f73]" />
+                    <span>
+                      Exige CNPJ ativo (MEI serve), portfólio empresarial próprio verificado na Meta
+                      e cartão cadastrado para a cobrança direta das conversas pela Meta. Prazos de
+                      verificação e aprovação dependem da Meta. Não inclui disparos promocionais em
+                      massa nem caixa de chat dentro da NUVET.
+                    </span>
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => onNavigateTarget('/', 'planos')}
+                      className="glass-chip inline-flex h-9 cursor-pointer items-center rounded-full px-4 text-[12.5px] font-bold text-[#007f73] transition hover:bg-white"
+                    >
+                      Comparar planos ↗
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onNavigateTarget('/', 'whatsapp')}
+                      className="glass-chip inline-flex h-9 cursor-pointer items-center rounded-full px-4 text-[12.5px] font-bold text-[#0f172a] transition hover:bg-white"
+                    >
+                      Ver resumo na página inicial ↗
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. Internação */}
         <section id="internacao" aria-labelledby="internacao-title" className="py-16 sm:py-24">
           <div className="wrap">
             <header className="max-w-2xl">

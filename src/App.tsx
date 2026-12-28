@@ -197,6 +197,7 @@ function AppShell() {
         isOverDarkStage={isOverDarkStage}
         isScrolled={isScrolled}
         onNavigate={handleHeaderNavigate}
+        onOpenWhatsAppFeature={() => scrollToId('whatsapp')}
       />
 
       <Routes>

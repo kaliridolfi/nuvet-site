@@ -165,6 +165,298 @@ export interface PricingPlan {
   features: { key: string; label: string; available: boolean }[];
 }
 
+export type WhatsAppPersonaId = 'tutor' | 'veterinario' | 'recepcao';
+
+export interface WhatsAppScenario {
+  id: string;
+  shortLabel: string;
+  badgeLabel: string;
+  nuvetTriggerTitle: string;
+  nuvetTriggerDetail: string;
+  nuvetActionChip: string;
+  time: string;
+  optInTime: string;
+  message: string;
+  deliveryStatus: 'Entregue' | 'Lida';
+  helperNote: string;
+}
+
+export interface WhatsAppPersona {
+  id: WhatsAppPersonaId;
+  label: string;
+  cardTitle: string;
+  countBadge: string;
+  recipientName: string;
+  recipientRole: string;
+  deviceLabel: string;
+  summary: string;
+  highlights: string[];
+  optInCaption: string;
+  replyPlaceholder: string;
+  replyHint: string;
+  scenarios: WhatsAppScenario[];
+}
+
+export const WHATSAPP_PERSONAS: WhatsAppPersona[] = [
+  {
+    id: 'tutor',
+    label: 'Tutor',
+    cardTitle: 'Avisos para o Tutor',
+    countBadge: '5 avisos',
+    recipientName: 'Maria Silva',
+    recipientRole: 'Tutora da paciente Mel',
+    deviceLabel: 'Celular do Tutor · Maria Silva',
+    summary:
+      'Confirmação consciente pela Agenda, lembretes automáticos antes da consulta e aviso de próxima dose de vacina.',
+    highlights: [
+      'Dispara na confirmação — nunca na criação sem querer',
+      'Lembrete 24h antes sem duplicar em confirmações recentes',
+      'Aviso de vacina configurável de 0 a 60 dias antes da dose',
+    ],
+    optInCaption: 'Aceite registrado uma única vez via link ou QR Code no balcão',
+    replyPlaceholder: 'Mensagem para Clínica Vet Vida',
+    replyHint:
+      'Se o tutor responder, a conversa segue direto no aplicativo WhatsApp Business da clínica.',
+    scenarios: [
+      {
+        id: 'confirm',
+        shortLabel: 'Confirmação',
+        badgeLabel: 'Confirmação de consulta',
+        nuvetTriggerTitle: 'Ação na Agenda da NUVET',
+        nuvetTriggerDetail: 'Recepção confirma o horário de Mel e avisa Maria Silva na hora.',
+        nuvetActionChip: 'Confirmar e avisar o tutor',
+        time: '09:14',
+        optInTime: '08:52',
+        message:
+          'Olá, Maria Silva. A consulta de Mel na Clínica Vet Vida está confirmada para o dia 15/01/2027, às 14:30. Se precisar remarcar, responda esta mensagem ou fale com a clínica.',
+        deliveryStatus: 'Lida',
+        helperNote:
+          'O tutor só recebe após a clínica confirmar — evitando avisos precipitados durante rascunhos.',
+      },
+      {
+        id: 'lembreteConsulta',
+        shortLabel: 'Lembrete 24h',
+        badgeLabel: 'Lembrete pré-consulta',
+        nuvetTriggerTitle: 'Varredura automática da NUVET',
+        nuvetTriggerDetail: 'Enviado automaticamente 24 horas antes da consulta confirmada.',
+        nuvetActionChip: 'Agendado · Lembrete 24h',
+        time: '14:30',
+        optInTime: '08:52',
+        message:
+          'Olá, Maria Silva. Lembramos que a consulta de Mel na Clínica Vet Vida está marcada para amanhã, dia 15/01/2027, às 14:30. Se precisar remarcar, responda esta mensagem ou fale com a clínica.',
+        deliveryStatus: 'Entregue',
+        helperNote:
+          'Se a consulta foi confirmada há menos de 24h, sai apenas a confirmação — sem mensagem duplicada.',
+      },
+      {
+        id: 'vacina',
+        shortLabel: 'Vacina',
+        badgeLabel: 'Lembrete de vacina',
+        nuvetTriggerTitle: 'Controle de vacinas da NUVET',
+        nuvetTriggerDetail: 'Antecedência definida pela clínica (padrão 7 dias, entre 0 e 60 dias).',
+        nuvetActionChip: 'Dose prevista · 22/01/2027',
+        time: '09:05',
+        optInTime: '08:52',
+        message:
+          'Olá, Maria Silva. A próxima dose da vacina Antirrábica de Mel está prevista para 22/01/2027. Entre em contato com a Clínica Vet Vida para agendar.',
+        deliveryStatus: 'Lida',
+        helperNote:
+          'Considera somente a dose nativa mais recente por paciente e vacina — um lembrete por dose.',
+      },
+      {
+        id: 'alteracaoTutor',
+        shortLabel: 'Remarcação',
+        badgeLabel: 'Consulta remarcada',
+        nuvetTriggerTitle: 'Alteração na Agenda da NUVET',
+        nuvetTriggerDetail: 'Data ou profissional ajustados pela equipe; aviso pendente antigo é descartado.',
+        nuvetActionChip: 'Remarcado · 16/01 às 10:00',
+        time: '11:22',
+        optInTime: '08:52',
+        message:
+          'Olá, Maria Silva. A consulta de Mel na Clínica Vet Vida foi remarcada para o dia 16/01/2027, às 10:00. Se esse horário não servir, responda esta mensagem ou fale com a clínica.',
+        deliveryStatus: 'Entregue',
+        helperNote:
+          'Ao remarcar, a NUVET cancela automaticamente lembretes pendentes do horário anterior.',
+      },
+      {
+        id: 'cancel',
+        shortLabel: 'Cancelamento',
+        badgeLabel: 'Consulta cancelada',
+        nuvetTriggerTitle: 'Cancelamento na Agenda da NUVET',
+        nuvetTriggerDetail: 'Status alterado para cancelado; todos os lembretes antigos são limpos.',
+        nuvetActionChip: 'Status · Cancelado',
+        time: '16:08',
+        optInTime: '08:52',
+        message:
+          'Olá, Maria Silva. A consulta de Mel na Clínica Vet Vida, marcada para o dia 16/01/2027, às 10:00, foi cancelada. Para reagendar, responda esta mensagem ou fale com a clínica.',
+        deliveryStatus: 'Lida',
+        helperNote:
+          'A supressão automática evita que o tutor receba lembrete de uma consulta já cancelada.',
+      },
+    ],
+  },
+  {
+    id: 'veterinario',
+    label: 'Veterinário',
+    cardTitle: 'Avisos para o Veterinário',
+    countBadge: '3 avisos',
+    recipientName: 'Dra. Ana Costa',
+    recipientRole: 'Médica-veterinária',
+    deviceLabel: 'Celular do Veterinário · Dra. Ana Costa',
+    summary:
+      'Mantenha os profissionais informados sobre novos agendamentos, remarcações e cancelamentos direto no WhatsApp.',
+    highlights: [
+      'WhatsApp profissional opcional no cadastro da equipe',
+      'Quem preenche e aceita recebe; quem não preenche não trava nada',
+      'Atualizações automáticas quando a agenda muda de horário',
+    ],
+    optInCaption: 'Aceite individual do profissional com ACEITO AVISOS',
+    replyPlaceholder: 'Resposta no WhatsApp Business da clínica',
+    replyHint:
+      'Alertas mantêm a escala clara mesmo em atendimentos volantes ou fora do computador.',
+    scenarios: [
+      {
+        id: 'agenda',
+        shortLabel: 'Novo agendamento',
+        badgeLabel: 'Novo atendimento na agenda',
+        nuvetTriggerTitle: 'Novo agendamento salvo na NUVET',
+        nuvetTriggerDetail: 'Recepção incluiu Mel na escala da Dra. Ana Costa.',
+        nuvetActionChip: 'Novo horário · 15/01 às 14:30',
+        time: '09:10',
+        optInTime: '08:15',
+        message:
+          'Olá, Dra. Ana Costa. Informamos que um novo atendimento para o paciente Mel foi incluído na agenda da Clínica Vet Vida. A consulta está marcada para o dia 15/01/2027, às 14:30. Consulte a agenda do sistema para verificar os detalhes e organizar os próximos atendimentos.',
+        deliveryStatus: 'Lida',
+        helperNote:
+          'Aviso instantâneo pela fila automática (verificada a cada 15 segundos) após o agendamento.',
+      },
+      {
+        id: 'agendaAlterada',
+        shortLabel: 'Remarcação',
+        badgeLabel: 'Agenda alterada',
+        nuvetTriggerTitle: 'Remarcação na Agenda da NUVET',
+        nuvetTriggerDetail: 'Data, horário ou profissional responsável foi atualizado.',
+        nuvetActionChip: 'Alterado · 16/01 às 10:00',
+        time: '11:22',
+        optInTime: '08:15',
+        message:
+          'Olá, Dra. Ana Costa. Informamos que o atendimento do paciente Mel na Clínica Vet Vida teve a data ou o horário alterado. O novo agendamento está marcado para o dia 16/01/2027, às 10:00. Consulte a agenda do sistema para verificar os detalhes e organizar os próximos atendimentos.',
+        deliveryStatus: 'Entregue',
+        helperNote:
+          'Mantém a equipe sincronizada sem depender de telefonemas ou recados manuais.',
+      },
+      {
+        id: 'cancelVet',
+        shortLabel: 'Cancelamento',
+        badgeLabel: 'Horário liberado',
+        nuvetTriggerTitle: 'Cancelamento na Agenda da NUVET',
+        nuvetTriggerDetail: 'Atendimento cancelado libera o horário na escala da profissional.',
+        nuvetActionChip: 'Cancelado · Horário livre',
+        time: '16:08',
+        optInTime: '08:15',
+        message:
+          'Olá, Dra. Ana Costa. Informamos que o atendimento do paciente Mel na Clínica Vet Vida foi cancelado. A consulta estava marcada para o dia 16/01/2027, às 10:00. Consulte a agenda do sistema para verificar os detalhes e organizar os próximos atendimentos.',
+        deliveryStatus: 'Lida',
+        helperNote:
+          'Avisos anteriores ainda na fila são cancelados automaticamente para não confundir a equipe.',
+      },
+    ],
+  },
+  {
+    id: 'recepcao',
+    label: 'Recepção',
+    cardTitle: 'Cópia para a Recepção',
+    countBadge: '1 aviso opcional',
+    recipientName: 'Recepção · Clínica Vet Vida',
+    recipientRole: 'Número interno da unidade',
+    deviceLabel: 'Celular da Recepção · Clínica Vet Vida',
+    summary:
+      'Recurso opcional (desligado por padrão) para enviar uma cópia de cada novo agendamento ao número interno da recepção.',
+    highlights: [
+      'Nasce desligado — ative só se fizer sentido para a equipe',
+      'Usa o mesmo modelo aprovado de novo agendamento',
+      'Ajuda unidades com triagem e organização no balcão',
+    ],
+    optInCaption: 'Número interno da recepção também precisa enviar ACEITO AVISOS',
+    replyPlaceholder: 'Canal interno · WhatsApp Business',
+    replyHint:
+      'Pode ser desativado ou alterado a qualquer momento no interruptor de Avisos automáticos.',
+    scenarios: [
+      {
+        id: 'agendaRecepcao',
+        shortLabel: 'Cópia de agendamento',
+        badgeLabel: 'Cópia para a recepção',
+        nuvetTriggerTitle: 'Novo agendamento salvo na NUVET',
+        nuvetTriggerDetail: 'Com o interruptor ligado, o número da recepção recebe uma cópia.',
+        nuvetActionChip: 'Cópia opcional · Ativável',
+        time: '09:10',
+        optInTime: '08:05',
+        message:
+          'Olá, Dra. Ana Costa. Informamos que um novo atendimento para o paciente Mel foi incluído na agenda da Clínica Vet Vida. A consulta está marcada para o dia 15/01/2027, às 14:30. Consulte a agenda do sistema para verificar os detalhes e organizar os próximos atendimentos.',
+        deliveryStatus: 'Entregue',
+        helperNote:
+          'Nasce desligado por padrão; basta informar o número da recepção e ativar o interruptor quando desejar.',
+      },
+    ],
+  },
+];
+
+export const WHATSAPP_PILLARS = [
+  {
+    title: 'Mesmo número no celular',
+    description:
+      'No modo coexistência, você escaneia um QR Code e continua usando o WhatsApp Business normalmente no celular, enquanto a NUVET envia os avisos.',
+  },
+  {
+    title: 'Incluído em todos os planos',
+    description:
+      'Disponível do Volante Single ao Black, sem cobrança extra da NUVET por mensagem. A Meta cobra as conversas diretamente no cartão da clínica.',
+  },
+  {
+    title: 'LGPD com QR Code no balcão',
+    description:
+      'Ninguém recebe sem aceitar: o link e o QR Code prontos registram ACEITO AVISOS uma única vez, e SAIR bloqueia novos envios na hora.',
+  },
+  {
+    title: 'Status de entrega e leitura',
+    description:
+      'Acompanhe em Últimos avisos se cada mensagem foi enviada, entregue ou lida — com retentativas automáticas em instabilidades da Meta e alertas claros.',
+  },
+] as const;
+
+export const WHATSAPP_JOURNEY_STEPS = [
+  {
+    number: '01',
+    title: 'Conecte seu WhatsApp',
+    description:
+      'Clique em “Conectar meu WhatsApp” dentro da NUVET — sem criar app na Meta nem colar tokens. Escolha coexistência (mesmo número do celular) ou número dedicado.',
+  },
+  {
+    number: '02',
+    title: 'Ligue só o que faz sentido',
+    description:
+      'Ative ou pause cada um dos 9 interruptores para tutor, veterinário e recepção e defina a antecedência do lembrete de vacina (0 a 60 dias).',
+  },
+  {
+    number: '03',
+    title: 'Textos prontos e aprovados',
+    description:
+      'Os 8 modelos de utilidade já vêm prontos em português. Envie para aprovação em um clique; assim que a Meta aprova, a NUVET vincula sozinha.',
+  },
+  {
+    number: '04',
+    title: 'Colete ACEITO AVISOS',
+    description:
+      'Mostre o QR Code no balcão ou compartilhe o link de convite. Equipe e tutores autorizam uma única vez e podem sair com SAIR quando quiserem.',
+  },
+  {
+    number: '05',
+    title: 'Acompanhe cada entrega',
+    description:
+      'Consulte se saiu, chegou ou foi lido em Últimos avisos, com filtro de falhas, tradução simples dos códigos da Meta e alertas de renovação da autorização de 60 dias.',
+  },
+] as const;
+
 const SHARED_PLAN_RESOURCES = (includesInpatient: boolean) => [
   { key: 'ai', label: 'Prontuário com áudio e IA', available: true },
   {
@@ -173,6 +465,7 @@ const SHARED_PLAN_RESOURCES = (includesInpatient: boolean) => [
     available: includesInpatient,
   },
   { key: 'agenda', label: 'Agenda e relacionamento com os clientes', available: true },
+  { key: 'whatsapp', label: 'Avisos automáticos no WhatsApp oficial', available: true },
   { key: 'financeiro', label: 'Painel gerencial e financeiro', available: true },
   { key: 'procedimentos', label: 'Análise de procedimentos e cirurgias', available: true },
   { key: 'comissoes', label: 'Controle de comissões', available: true },
@@ -287,6 +580,22 @@ export const FAQ_ITEMS: FaqItem[] = [
     answer:
       'Você pode vincular o horário à ficha do paciente, escolher profissional, motivo ou serviço e conferir a disponibilidade da escala cadastrada. Alterne entre dia, semana e mês.',
     link: { label: 'Veja as visualizações da Agenda.', to: '/destaques#agenda' },
+  },
+  {
+    question: 'Como funcionam os avisos automáticos pelo WhatsApp? Preciso trocar de número?',
+    answer:
+      'Não precisa trocar de número se a clínica já usa o aplicativo WhatsApp Business: pelo modo coexistência oficial da Meta, você lê um QR Code e continua usando o celular normalmente enquanto a NUVET envia confirmações, remarcações, cancelamentos e lembretes de consulta (24h antes) e de vacina (0 a 60 dias). Também há opção de número dedicado. Os avisos automáticos estão incluídos nos quatro planos.',
+    link: { label: 'Veja as simulações e detalhes dos avisos no WhatsApp.', to: '/destaques#whatsapp' },
+  },
+  {
+    question: 'A NUVET cobra por mensagem enviada no WhatsApp?',
+    answer:
+      'Não. O recurso de avisos automáticos está incluído em todos os planos da NUVET (Volante Single, Volante Team, Premium e Black), sem taxa adicional por mensagem. A cobrança das conversas iniciadas é feita diretamente pela Meta no cartão cadastrado pela própria clínica na conexão.',
+  },
+  {
+    question: 'Quais são os pré-requisitos e como funciona o consentimento (LGPD) no WhatsApp?',
+    answer:
+      'Para conectar pela API oficial da Meta, a clínica precisa de CNPJ ativo (MEI serve), portfólio empresarial próprio verificado na Meta, cartão da empresa para as mensagens, e-mail no domínio ou telefone comercial e número ativo no WhatsApp Business (para coexistência). Os prazos de verificação e aprovação dos textos dependem da Meta. Em conformidade com a LGPD, ninguém recebe avisos sem enviar ACEITO AVISOS antes (via link ou QR Code no balcão), e SAIR interrompe os envios na hora. A autorização da Meta renova a cada 60 dias com alerta antecipado na NUVET.',
   },
   {
     question: 'Quais planos incluem o módulo de Internação?',
@@ -501,6 +810,23 @@ export const ATTENDANCE_TOPICS: AttendanceTopic[] = [
     detail: 'agenda',
     answer:
       'A Agenda oferece visualizações por dia, semana, mês e lista.\n\nVocê pode vincular o paciente, escolher profissional, motivo ou serviço e conferir a disponibilidade quando a escala da unidade estiver configurada. Conflitos de escala são sinalizados.',
+  },
+  {
+    id: 'whatsapp-avisos',
+    terms: [
+      'notificacao',
+      'notificacoes',
+      'aviso',
+      'avisos',
+      'lembrete',
+      'lembretes',
+      'coexistencia',
+      'aceito avisos',
+      'vacina',
+    ],
+    detail: 'whatsapp',
+    answer:
+      'Com a integração oficial da Meta, a clínica conecta o próprio número (modo coexistência, mantendo o WhatsApp Business no celular, ou número dedicado) e ativa até 9 interruptores para tutor, veterinário e recepção: confirmação, remarcação, cancelamento, lembrete de consulta 24h antes e lembrete de vacina (0 a 60 dias).\n\nEstá incluído nos quatro planos, sem taxa extra da NUVET por mensagem (a Meta cobra direto no cartão da clínica). Em conformidade com a LGPD, só recebe quem envia ACEITO AVISOS (link ou QR Code no balcão) e SAIR bloqueia novos envios.',
   },
   {
     id: 'teste',

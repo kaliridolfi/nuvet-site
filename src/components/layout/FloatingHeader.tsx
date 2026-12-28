@@ -1,7 +1,9 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Menu, MessageCircle, X } from 'lucide-react';
 import { LINKS } from '../../data/nuvetContent';
 import GooeyNav, { type GooeyNavItem } from '../ui/GooeyNav';
+
+const ANNOUNCEMENT_STORAGE_KEY = 'nuvet_wa_announcement_dismissed';
 
 export interface HeaderNavDestination {
   label: string;
@@ -23,6 +25,7 @@ interface FloatingHeaderProps {
   isOverDarkStage: boolean;
   isScrolled: boolean;
   onNavigate: (destination: HeaderNavDestination, index: number) => void;
+  onOpenWhatsAppFeature: () => void;
 }
 
 const GOOEY_ITEMS: GooeyNavItem[] = HEADER_NAV_DESTINATIONS.map((d) => ({
@@ -34,8 +37,25 @@ export default function FloatingHeader({
   isOverDarkStage,
   isScrolled,
   onNavigate,
+  onOpenWhatsAppFeature,
 }: FloatingHeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [announcementDismissed, setAnnouncementDismissed] = useState(() => {
+    try {
+      return window.sessionStorage.getItem(ANNOUNCEMENT_STORAGE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const handleDismissAnnouncement = () => {
+    setAnnouncementDismissed(true);
+    try {
+      window.sessionStorage.setItem(ANNOUNCEMENT_STORAGE_KEY, '1');
+    } catch {
+      // Ignore storage restrictions
+    }
+  };
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -46,6 +66,8 @@ export default function FloatingHeader({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileOpen]);
+
+  const showAnnouncement = !announcementDismissed && !isScrolled;
 
   const pillSurfaceClass = isOverDarkStage
     ? 'border-white/15 bg-[#06181a]/70 text-white shadow-[0_14px_34px_-12px_rgba(0,0,0,0.65)]'
@@ -79,29 +101,104 @@ export default function FloatingHeader({
   };
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4">
-      <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-3">
-        {/* Left Brand: unboxed & larger at top, rounded glass pill when sticky on scroll */}
-        <button
-          type="button"
-          onClick={() => handleSelect(0)}
-          aria-label="NUVET — Gestão veterinária inteligente"
-          className={`pointer-events-auto inline-flex cursor-pointer items-center transition-all duration-300 ${
-            isScrolled
-              ? `h-[46px] rounded-full border px-4 backdrop-blur-xl ${pillSurfaceClass}`
-              : 'h-[46px] border border-transparent bg-transparent px-1 shadow-none'
-          }`}
-        >
-          <img
-            src="/assets/nuvet-logo-horizontal.png"
-            alt="NUVET"
-            width={274}
-            height={72}
-            className={`w-auto transition-all duration-300 ${
-              isScrolled ? 'h-[24px]' : 'h-[32px] sm:h-[38px]'
-            } ${isOverDarkStage ? 'brightness-0 invert' : ''}`}
-          />
-        </button>
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50">
+      {/* Collapsible Top Announcement Bar */}
+      <div
+        className={`grid transition-all duration-300 ease-out ${
+          showAnnouncement
+            ? 'pointer-events-auto grid-rows-[1fr] opacity-100'
+            : 'pointer-events-none grid-rows-[0fr] opacity-0'
+        }`}
+        aria-hidden={!showAnnouncement}
+      >
+        <div className="overflow-hidden">
+          <div
+            role="region"
+            aria-label="Novidade: avisos automáticos no WhatsApp"
+            className={`transition-colors duration-300 ${
+              isOverDarkStage
+                ? 'border-b border-[#00bfa5]/22 bg-[#04171d]/84 text-[#e6faf6] backdrop-blur-xl'
+                : 'border-b border-[#007f73]/14 bg-white/88 text-[#0f172a] shadow-[0_8px_24px_-14px_rgba(7,21,39,0.14)] backdrop-blur-xl'
+            }`}
+          >
+            <div className="mx-auto flex min-h-[42px] max-w-[1380px] items-center justify-between gap-2 px-3 py-1.5 sm:px-6">
+              <div className="flex min-w-0 flex-1 items-center justify-center gap-2 sm:gap-2.5">
+                <span
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold tracking-[0.08em] uppercase ${
+                    isOverDarkStage
+                      ? 'bg-[#00bfa5] text-[#031514]'
+                      : 'bg-[#007f73] text-white'
+                  }`}
+                >
+                  <MessageCircle className="h-3 w-3" aria-hidden="true" />
+                  Novo
+                </span>
+                <p className="truncate text-[12px] font-medium sm:text-[12.5px]">
+                  <span className="hidden sm:inline">
+                    Avisos automáticos no WhatsApp oficial da Meta — confirme consultas e vacinas sem
+                    trocar o número da clínica.
+                  </span>
+                  <span className="sm:hidden">Avisos no WhatsApp</span>
+                </p>
+                <button
+                  type="button"
+                  tabIndex={showAnnouncement ? 0 : -1}
+                  onClick={() => {
+                    setMobileOpen(false);
+                    onOpenWhatsAppFeature();
+                  }}
+                  className={`inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-bold transition sm:px-3 sm:text-[11.5px] ${
+                    isOverDarkStage
+                      ? 'border-[#00bfa5]/45 bg-[#00bfa5]/15 text-[#9eece0] hover:bg-[#00bfa5] hover:text-[#031514]'
+                      : 'border-[#007f73]/25 bg-[#e6f7f4] text-[#00695c] hover:bg-[#007f73] hover:text-white'
+                  }`}
+                >
+                  <span>Conhecer função</span>
+                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                </button>
+              </div>
+              <button
+                type="button"
+                tabIndex={showAnnouncement ? 0 : -1}
+                onClick={handleDismissAnnouncement}
+                aria-label="Fechar aviso de novidade"
+                className={`inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full transition ${
+                  isOverDarkStage
+                    ? 'text-[#b9e8df]/80 hover:bg-white/10 hover:text-white'
+                    : 'text-[#55687a] hover:bg-slate-200/70 hover:text-[#0f172a]'
+                }`}
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Floating Header Row */}
+      <div className="px-3 pt-2.5 sm:px-6 sm:pt-3">
+        <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-3">
+          {/* Left Brand: unboxed & larger at top, rounded glass pill when sticky on scroll */}
+          <button
+            type="button"
+            onClick={() => handleSelect(0)}
+            aria-label="NUVET — Gestão veterinária inteligente"
+            className={`pointer-events-auto inline-flex cursor-pointer items-center transition-all duration-300 ${
+              isScrolled
+                ? `h-[46px] rounded-full border px-4 backdrop-blur-xl ${pillSurfaceClass}`
+                : 'h-[46px] border border-transparent bg-transparent px-1 shadow-none'
+            }`}
+          >
+            <img
+              src="/assets/nuvet-logo-horizontal.png"
+              alt="NUVET"
+              width={274}
+              height={72}
+              className={`w-auto transition-all duration-300 ${
+                isScrolled ? 'h-[24px]' : 'h-[32px] sm:h-[38px]'
+              } ${isOverDarkStage ? 'brightness-0 invert' : ''}`}
+            />
+          </button>
 
         {/* Center React Bits GooeyNav (Desktop) */}
         <div className="pointer-events-auto hidden lg:flex">
@@ -211,6 +308,7 @@ export default function FloatingHeader({
           </div>
         </nav>
       )}
+      </div>
     </header>
   );
 }
