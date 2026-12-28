@@ -13,7 +13,7 @@ interface HomePageProps {
 }
 
 export default function HomePage({
-  heroTheme = 'dark',
+  heroTheme = 'light',
   onHeroProgress,
   onNavigateTarget,
   onScrollToId,

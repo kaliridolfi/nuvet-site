@@ -13,7 +13,7 @@ interface HeroLaptopStageProps {
 export default function HeroLaptopStage({
   onExplorePlatform,
   onHeroProgress,
-  theme = 'dark',
+  theme = 'light',
 }: HeroLaptopStageProps) {
   const isLight = theme === 'light';
   const stageRef = useRef<HTMLElement>(null);
@@ -138,7 +138,7 @@ export default function HeroLaptopStage({
                 : 'bg-gradient-to-r from-white via-[#c7f7ef] to-[#6ecbff]'
             }`}
           >
-            Software de gestão veterinária com prontuário por voz e IA
+            Sistema de gestão veterinária com prontuário por voz e IA
           </h1>
           <p
             className={`mt-5 max-w-[34rem] text-[15.5px] leading-relaxed ${
@@ -312,7 +312,7 @@ export default function HeroLaptopStage({
               : 'bg-gradient-to-r from-white via-[#c7f7ef] to-[#6ecbff]'
           }`}
         >
-          Software de gestão veterinária com prontuário por voz e IA
+          Sistema de gestão veterinária com prontuário por voz e IA
         </h1>
 
         <p

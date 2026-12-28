@@ -31,11 +31,10 @@ function AppShell() {
   const navigate = useNavigate();
   const lenisRef = useRef<Lenis | null>(null);
   const [activeNavIndex, setActiveNavIndex] = useState(0);
-  const [isOverDarkStage, setIsOverDarkStage] = useState(true);
+  const [isOverDarkStage, setIsOverDarkStage] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
   const isDestaques = location.pathname.startsWith('/destaques');
-  const isV2 = location.pathname === '/v2' || location.pathname.startsWith('/v2/');
 
   // Initialize Lenis smooth scroll
   useEffect(() => {
@@ -118,15 +117,7 @@ function AppShell() {
         return;
       }
 
-      if (isV2) {
-        setIsOverDarkStage(false);
-      } else {
-        const stage = document.getElementById('inicio');
-        if (stage) {
-          const rect = stage.getBoundingClientRect();
-          setIsOverDarkStage(rect.bottom > 84);
-        }
-      }
+      setIsOverDarkStage(false);
 
       const threshold = 180;
       const orderedIds: { id: string; idx: number }[] = [
@@ -156,13 +147,12 @@ function AppShell() {
       window.removeEventListener('scroll', updateNavAndTone);
       window.removeEventListener('resize', updateNavAndTone);
     };
-  }, [isDestaques, isV2]);
+  }, [isDestaques]);
 
   const handleNavigateTarget = useCallback(
     (route: '/' | '/destaques', hash?: string) => {
-      const effectiveRoute = route === '/' && isV2 ? '/v2' : route;
-      const targetUrl = hash ? `${effectiveRoute}#${hash}` : effectiveRoute;
-      if (location.pathname === effectiveRoute) {
+      const targetUrl = hash ? `${route}#${hash}` : route;
+      if (location.pathname === route) {
         if (hash) {
           scrollToId(hash);
         } else {
@@ -172,7 +162,7 @@ function AppShell() {
         navigate(targetUrl);
       }
     },
-    [isV2, location.pathname, navigate, scrollToId]
+    [location.pathname, navigate, scrollToId]
   );
 
   const handleHeaderNavigate = useCallback(
@@ -184,7 +174,7 @@ function AppShell() {
   );
 
   return (
-    <div className={`min-h-screen ${isV2 ? 'bg-[#f3f8f9]' : 'bg-[#030a0d]'}`}>
+    <div className={`min-h-screen ${isDestaques ? 'bg-[#030a0d]' : 'bg-[#f3f8f9]'}`}>
       <a
         href="#conteudo"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-[#0f172a]"
@@ -205,21 +195,14 @@ function AppShell() {
           path="/"
           element={
             <HomePage
-              onNavigateTarget={handleNavigateTarget}
-              onScrollToId={scrollToId}
-            />
-          }
-        />
-        <Route
-          path="/v2"
-          element={
-            <HomePage
               heroTheme="light"
               onNavigateTarget={handleNavigateTarget}
               onScrollToId={scrollToId}
             />
           }
         />
+        <Route path="/v2" element={<Navigate to="/" replace />} />
+        <Route path="/v2/*" element={<Navigate to="/" replace />} />
         <Route
           path="/destaques"
           element={
