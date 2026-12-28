@@ -49,7 +49,7 @@ export default function DestaquesPage({
   useEffect(() => {
     document.title = 'Recursos do sistema veterinário | Destaques NUVET';
     return () => {
-      document.title = 'Software de gestão veterinária com IA | NUVET';
+      document.title = 'Sistema de gestão veterinária com IA | NUVET';
     };
   }, []);
 

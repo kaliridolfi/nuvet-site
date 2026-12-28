@@ -51,7 +51,7 @@
 
 @layer base {
   html {
-    background-color: var(--stage-floor);
+    background-color: var(--light-bg);
     color: var(--ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -62,7 +62,7 @@
   body {
     margin: 0;
     overflow-x: clip;
-    background-color: var(--stage-floor);
+    background-color: var(--light-bg);
     font-family: var(--font-sans);
     font-synthesis: none;
   }
