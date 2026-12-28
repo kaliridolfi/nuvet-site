@@ -130,8 +130,8 @@ function AppShell() {
 
       const threshold = 180;
       const orderedIds: { id: string; idx: number }[] = [
-        { id: 'atendimento', idx: 5 },
         { id: 'duvidas', idx: 4 },
+        { id: 'atendimento', idx: 5 },
         { id: 'planos', idx: 3 },
         { id: 'diferenciais', idx: 1 },
         { id: 'inicio', idx: 0 },

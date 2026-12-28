@@ -1,7 +1,7 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Menu, MessageCircle, X } from 'lucide-react';
 import { LINKS } from '../../data/nuvetContent';
-import GooeyNav, { type GooeyNavItem } from '../ui/GooeyNav';
+import PillNav, { type PillNavItem } from '../ui/PillNav';
 
 const ANNOUNCEMENT_STORAGE_KEY = 'nuvet_wa_announcement_dismissed';
 
@@ -28,7 +28,7 @@ interface FloatingHeaderProps {
   onOpenWhatsAppFeature: () => void;
 }
 
-const GOOEY_ITEMS: GooeyNavItem[] = HEADER_NAV_DESTINATIONS.map((d) => ({
+const NAV_ITEMS: PillNavItem[] = HEADER_NAV_DESTINATIONS.map((d) => ({
   label: d.label,
 }));
 
@@ -72,26 +72,6 @@ export default function FloatingHeader({
   const pillSurfaceClass = isOverDarkStage
     ? 'border-white/15 bg-[#06181a]/70 text-white shadow-[0_14px_34px_-12px_rgba(0,0,0,0.65)]'
     : 'border-white/85 bg-white/78 text-[#0f172a] shadow-[0_14px_34px_-14px_rgba(7,21,39,0.16)]';
-
-  const gooeyOverrides: CSSProperties = isOverDarkStage
-    ? ({
-        '--gn-frame': 'rgba(6, 22, 24, 0.72)',
-        '--gn-frame-edge': 'rgba(255, 255, 255, 0.14)',
-        '--gn-frame-highlight': 'rgba(184, 245, 234, 0.12)',
-        '--gn-frame-shadow':
-          '0 20px 40px -18px rgba(0, 0, 0, 0.75), 0 4px 14px -6px rgba(0, 0, 0, 0.45)',
-        '--gn-ink': '#ffffff',
-        '--gn-muted': 'rgba(241, 250, 248, 0.76)',
-      } as CSSProperties)
-    : ({
-        '--gn-frame': 'rgba(255, 255, 255, 0.78)',
-        '--gn-frame-edge': 'rgba(15, 23, 42, 0.08)',
-        '--gn-frame-highlight': 'rgba(255, 255, 255, 0.96)',
-        '--gn-frame-shadow':
-          '0 18px 38px -18px rgba(7, 21, 39, 0.2), 0 4px 12px -4px rgba(0, 127, 115, 0.08)',
-        '--gn-ink': '#0f172a',
-        '--gn-muted': 'rgba(15, 23, 42, 0.68)',
-      } as CSSProperties);
 
   const handleSelect = (index: number) => {
     const dest = HEADER_NAV_DESTINATIONS[index];
@@ -200,22 +180,14 @@ export default function FloatingHeader({
             />
           </button>
 
-        {/* Center React Bits GooeyNav (Desktop) */}
+        {/* Center Formal PillNav (Desktop) */}
         <div className="pointer-events-auto hidden lg:flex">
-          <GooeyNav
-            items={GOOEY_ITEMS}
+          <PillNav
+            items={NAV_ITEMS}
             activeIndex={activeNavIndex}
             onChange={(index) => handleSelect(index)}
             theme={isOverDarkStage ? 'dark' : 'light'}
-            color={isOverDarkStage ? '#00bfa5' : '#007f73'}
-            activeTextColor={isOverDarkStage ? '#031514' : '#ffffff'}
-            colors={['#00bfa5', '#087fc2', '#7bdff8']}
-            size="sm"
-            animationTime={520}
-            particleCount={14}
-            gooeyness={0.52}
-            wobble={0.45}
-            style={gooeyOverrides}
+            ariaLabel="Navegação principal"
           />
         </div>
 
