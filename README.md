@@ -17,3 +17,5 @@ npm run dev      # Servidor de desenvolvimento local
 npm run build    # Type-check e build de produção em dist/
 npm run preview  # Preview local do build de produção
 ```
+
+<!-- deploy trigger -->
