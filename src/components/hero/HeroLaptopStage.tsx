@@ -108,7 +108,7 @@ export default function HeroLaptopStage({
     return (
       <section
         id="inicio"
-        className={`relative overflow-hidden pt-28 pb-24 ${
+        className={`relative overflow-hidden pt-36 pb-24 ${
           isLight ? 'bg-[#f3f8f9] text-[#0f172a]' : 'bg-[#030a0d] text-white'
         }`}
         aria-labelledby="hero-title"
@@ -290,7 +290,7 @@ export default function HeroLaptopStage({
 
       {/* Scrollable Initial Hero Copy Overlay (fades out as laptop rises & opens) */}
       <div
-        className="relative z-30 -mt-[100svh] flex h-svh min-h-[600px] flex-col items-center justify-center px-4 pt-20 pb-8 text-center will-change-[opacity] sm:px-6 sm:pt-0 sm:pb-20"
+        className="relative z-30 -mt-[100svh] flex h-svh min-h-[600px] flex-col items-center justify-center px-4 pt-28 pb-8 text-center will-change-[opacity] sm:px-6 sm:pt-14 sm:pb-20"
         style={{ opacity: 'var(--copy, 1)' }}
       >
         <div

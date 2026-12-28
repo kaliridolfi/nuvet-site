@@ -277,6 +277,8 @@ export default function PricingSection({ onScrollToPlan }: PricingSectionProps) 
                         {feat.available ? (
                           feat.key === 'ai' ? (
                             <Sparkles className="h-3.5 w-3.5" />
+                          ) : feat.key === 'whatsapp' ? (
+                            <MessageCircle className="h-3.5 w-3.5" />
                           ) : (
                             <Check className="h-3.5 w-3.5" />
                           )
@@ -299,8 +301,8 @@ export default function PricingSection({ onScrollToPlan }: PricingSectionProps) 
             Recursos para sua rotina, em todos os planos
           </h3>
           <p className="mt-1 text-[14px] text-[#334155]">
-            Agenda, cadastro de pacientes, prontuário veterinário com apoio de IA, acesso pelo
-            celular e suporte via WhatsApp.
+            Agenda, cadastro de pacientes, prontuário veterinário com apoio de IA, avisos
+            automáticos no WhatsApp oficial, acesso pelo celular e suporte via WhatsApp.
           </p>
         </div>
 

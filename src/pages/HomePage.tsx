@@ -1,5 +1,6 @@
 import HeroLaptopStage from '../components/hero/HeroLaptopStage';
 import WorkspaceSpotlight from '../components/sections/WorkspaceSpotlight';
+import WhatsAppNotificationsSection from '../components/sections/WhatsAppNotificationsSection';
 import PricingSection from '../components/sections/PricingSection';
 import FaqSection from '../components/sections/FaqSection';
 import ClosingAndFooter from '../components/sections/ClosingAndFooter';
@@ -41,6 +42,10 @@ export default function HomePage({
         className={`light-glass-canvas relative z-10 -mt-10 rounded-t-[36px] border-t border-white/90 sm:rounded-t-[44px] ${sheetShadow}`}
       >
         <WorkspaceSpotlight />
+        <WhatsAppNotificationsSection
+          onNavigateTarget={onNavigateTarget}
+          onScrollToPlans={() => onScrollToId('planos')}
+        />
         <PricingSection onScrollToPlan={(planId) => onScrollToId(planId)} />
         <FaqSection onInternalLinkClick={handleInternalFaqLink} />
       </div>
