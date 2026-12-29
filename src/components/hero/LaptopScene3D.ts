@@ -23,8 +23,8 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 
 function createKeyboardDeckTexture(theme: 'dark' | 'light'): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 680;
+  canvas.width = 1280;
+  canvas.height = 640;
   const ctx = canvas.getContext('2d')!;
   const isLight = theme === 'light';
 
@@ -42,9 +42,9 @@ function createKeyboardDeckTexture(theme: 'dark' | 'light'): THREE.CanvasTexture
 
   // Speaker grilles subtle dot pattern
   ctx.fillStyle = isLight ? 'rgba(15, 23, 42, 0.22)' : 'rgba(0, 0, 0, 0.55)';
-  for (const sideX of [48, 920]) {
-    for (let y = 76; y < 340; y += 11) {
-      for (let x = sideX; x < sideX + 56; x += 11) {
+  for (const sideX of [54, 1146]) {
+    for (let y = 72; y < 342; y += 11) {
+      for (let x = sideX; x < sideX + 80; x += 11) {
         ctx.beginPath();
         ctx.arc(x, y, 2.2, 0, Math.PI * 2);
         ctx.fill();
@@ -53,10 +53,10 @@ function createKeyboardDeckTexture(theme: 'dark' | 'light'): THREE.CanvasTexture
   }
 
   // Recessed keyboard well
-  const kbX = 126;
-  const kbY = 58;
-  const kbW = 772;
-  const kbH = 304;
+  const kbX = 186;
+  const kbY = 56;
+  const kbW = 908;
+  const kbH = 296;
   ctx.fillStyle = isLight ? '#b8c5ce' : '#060a0b';
   ctx.beginPath();
   ctx.roundRect(kbX, kbY, kbW, kbH, 14);
@@ -109,10 +109,10 @@ function createKeyboardDeckTexture(theme: 'dark' | 'light'): THREE.CanvasTexture
   });
 
   // Glass Trackpad
-  const tpW = 356;
-  const tpH = 228;
+  const tpW = 390;
+  const tpH = 216;
   const tpX = (canvas.width - tpW) / 2;
-  const tpY = 402;
+  const tpY = 388;
   const tpGrad = ctx.createLinearGradient(tpX, tpY, tpX, tpY + tpH);
   if (isLight) {
     tpGrad.addColorStop(0, '#d8e2e8');
@@ -183,8 +183,8 @@ function createLidBackMaps(theme: 'dark' | 'light'): {
   roughnessMap: THREE.CanvasTexture;
   bumpMap: THREE.CanvasTexture;
 } {
-  const w = 1024;
-  const h = 640;
+  const w = 1280;
+  const h = 620;
   const isLight = theme === 'light';
 
   // 1. Albedo / Brushed Aluminum Color Map
@@ -400,9 +400,9 @@ export class LaptopScene3D {
       roughness: isLight ? 0.34 : 0.32,
     });
 
-    const lidWidth = 3.36;
-    const lidHeight = 2.14;
-    const baseDepth = 2.22;
+    const lidWidth = 4.04;
+    const lidHeight = 1.96;
+    const baseDepth = 2.04;
     const baseThickness = 0.072;
 
     // Base chassis with smooth unibody rounded corners
@@ -496,7 +496,7 @@ export class LaptopScene3D {
     this.lidPivot.add(lidBackPlane);
 
     // Glossy Dark Bezel
-    const bezelGeo = new THREE.PlaneGeometry(lidWidth * 0.975, lidHeight * 0.965);
+    const bezelGeo = new THREE.PlaneGeometry(lidWidth * 0.978, lidHeight * 0.964);
     const bezelMat = new THREE.MeshStandardMaterial({
       color: '#05080a',
       roughness: 0.16,
@@ -506,24 +506,24 @@ export class LaptopScene3D {
     bezelMesh.position.set(0, lidHeight * 0.5, 0.002);
     this.lidPivot.add(bezelMesh);
 
-    // 16:10 Screen Display (Real NUVET Painel de Controle)
-    const screenW = lidWidth * 0.945;
-    const screenH = screenW * (10 / 16); // exact 16:10 aspect matching 1600x1000 screenshot
+    // Widescreen Display (exact 1843:853 aspect matching new NUVET hero mockup)
+    const screenW = lidWidth * 0.95;
+    const screenH = screenW * (853 / 1843);
     const screenGeo = new THREE.PlaneGeometry(screenW, screenH);
     const screenMat = new THREE.MeshBasicMaterial({
       color: '#ffffff',
       toneMapped: false,
     });
     const screenMesh = new THREE.Mesh(screenGeo, screenMat);
-    screenMesh.position.set(0, lidHeight * 0.51, 0.005);
+    screenMesh.position.set(0, lidHeight * 0.505, 0.005);
     this.lidPivot.add(screenMesh);
 
     // Camera dot at top bezel
     const camDot = new THREE.Mesh(
-      new THREE.CircleGeometry(0.014, 16),
+      new THREE.CircleGeometry(0.013, 16),
       new THREE.MeshBasicMaterial({ color: '#1b3538' })
     );
-    camDot.position.set(0, lidHeight * 0.965, 0.006);
+    camDot.position.set(0, lidHeight * 0.968, 0.006);
     this.lidPivot.add(camDot);
 
     // Lid projection anchors
@@ -532,9 +532,9 @@ export class LaptopScene3D {
     this.lidRightAnchor.position.set(lidWidth * 0.5, lidHeight * 0.5, 0);
     this.lidPivot.add(this.lidTopAnchor, this.lidLeftAnchor, this.lidRightAnchor);
 
-    // Load real NUVET Painel de Controle texture
+    // Load new widescreen NUVET Painel de Controle texture
     const loader = new THREE.TextureLoader();
-    loader.load('/assets/screenshots/2026-10-08/dashboard-desktop-1600.webp', (tex) => {
+    loader.load('/assets/screenshots/2026-12-28/dashboard-hero-desktop.webp', (tex) => {
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
       tex.minFilter = THREE.LinearMipmapLinearFilter;
@@ -551,8 +551,18 @@ export class LaptopScene3D {
   private updateCameraDistance() {
     const aspect = this.width / Math.max(1, this.height);
     this.camera.aspect = aspect;
-    // Scale distance so laptop + full giant wordmark above lid fit cleanly beneath the floating header
-    const dist = aspect < 0.72 ? 9.6 : aspect < 1.0 ? 8.1 : aspect < 1.3 ? 7.0 : 6.45;
+    // Scale distance so wider 4.04-unit laptop fits inside viewport width (incl. 390px mobile)
+    // and leaves clean headroom beneath the floating header for the giant wordmark.
+    const dist =
+      aspect < 0.55
+        ? 16.8
+        : aspect < 0.72
+          ? 14.0
+          : aspect < 1.0
+            ? 10.6
+            : aspect < 1.3
+              ? 8.5
+              : 7.45;
     this.camera.position.set(0, 0.45, dist);
     this.camera.lookAt(0, -0.1, 0);
     this.camera.updateProjectionMatrix();
@@ -588,7 +598,7 @@ export class LaptopScene3D {
     // Laptop rises from bottom edge (peeking brushed lid & thumb notch at p=0) into showcase
     this.laptopGroup.position.set(
       0,
-      THREE.MathUtils.lerp(-2.36, -0.88, rise),
+      THREE.MathUtils.lerp(-2.42, -1.04, rise),
       THREE.MathUtils.lerp(-0.5, 0.0, rise)
     );
     this.laptopGroup.rotation.x = THREE.MathUtils.lerp(0.18, 0.12, rise);

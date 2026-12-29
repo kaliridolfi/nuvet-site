@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, Play } from 'lucide-react';
 import { LINKS } from '../../data/nuvetContent';
 import AuroraCanvas from './AuroraCanvas';
-import { LaptopScene3D } from './LaptopScene3D';
+import type { LaptopScene3D as LaptopScene3DType } from './LaptopScene3D';
 
 interface HeroLaptopStageProps {
   onExplorePlatform: () => void;
@@ -33,20 +33,13 @@ export default function HeroLaptopStage({
       return;
     }
 
-    let scene: LaptopScene3D | null = null;
-    try {
-      scene = new LaptopScene3D(host, theme);
-    } catch {
-      setSceneMode('fallback');
-      onHeroProgress?.(1);
-      return;
-    }
-
+    let disposed = false;
+    let scene: LaptopScene3DType | null = null;
     let rafId = 0;
 
     const syncScroll = () => {
       rafId = 0;
-      if (!scene || !stage) return;
+      if (disposed || !scene || !stage) return;
 
       const rect = stage.getBoundingClientRect();
       const travel = Math.max(1, stage.offsetHeight - window.innerHeight);
@@ -83,24 +76,42 @@ export default function HeroLaptopStage({
     };
 
     const scheduleSync = () => {
-      if (!rafId) rafId = requestAnimationFrame(syncScroll);
+      if (!disposed && !rafId) rafId = requestAnimationFrame(syncScroll);
     };
 
     const onResize = () => {
-      if (!scene || !host) return;
+      if (disposed || !scene || !host) return;
       scene.resize(host.clientWidth || window.innerWidth, host.clientHeight || window.innerHeight);
       scheduleSync();
     };
 
-    syncScroll();
-    window.addEventListener('scroll', scheduleSync, { passive: true });
-    window.addEventListener('resize', onResize, { passive: true });
+    import('./LaptopScene3D')
+      .then(({ LaptopScene3D }) => {
+        if (disposed) return;
+        try {
+          scene = new LaptopScene3D(host, theme);
+        } catch {
+          setSceneMode('fallback');
+          onHeroProgress?.(1);
+          return;
+        }
+        syncScroll();
+        window.addEventListener('scroll', scheduleSync, { passive: true });
+        window.addEventListener('resize', onResize, { passive: true });
+      })
+      .catch(() => {
+        if (disposed) return;
+        setSceneMode('fallback');
+        onHeroProgress?.(1);
+      });
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', scheduleSync);
       window.removeEventListener('resize', onResize);
       scene?.dispose();
+      scene = null;
     };
   }, [onHeroProgress, theme]);
 
@@ -176,7 +187,7 @@ export default function HeroLaptopStage({
             </a>
           </div>
 
-          <div className="relative mt-16 w-full max-w-4xl">
+          <div className="relative mt-16 w-full max-w-5xl">
             <div
               aria-hidden="true"
               className="pointer-events-none select-none bg-gradient-to-r from-[#00e5be] via-[#0aa6c2] to-[#087fc2] bg-clip-text text-[clamp(4.5rem,14vw,10rem)] font-bold leading-[0.82] tracking-[-0.06em] text-transparent opacity-90"
@@ -191,10 +202,10 @@ export default function HeroLaptopStage({
               }`}
             >
               <img
-                src="/assets/screenshots/2026-10-08/dashboard-desktop-1600.webp"
-                alt="Painel de controle NUVET com agenda, indicadores e pendências"
-                width={1600}
-                height={1000}
+                src="/assets/screenshots/2026-12-28/dashboard-hero-desktop.webp"
+                alt="Painel de controle NUVET com agendamentos, vendas, recebimentos e atendimentos"
+                width={1843}
+                height={853}
                 className="w-full rounded-xl"
               />
             </div>
@@ -228,7 +239,7 @@ export default function HeroLaptopStage({
               : 'bg-gradient-to-r from-[#00e5be] via-[#0bb4d4] to-[#087fc2]'
           }`}
           style={{
-            fontSize: 'calc(var(--lid-w, 0px) * 0.34)',
+            fontSize: 'calc(var(--lid-w, 0px) * 0.25)',
             opacity: isLight ? 'calc(var(--word, 0) * 0.85)' : 'calc(var(--word, 0) * 0.92)',
             transform:
               'translate3d(calc(var(--lid-x, 50vw) - 50%), calc(var(--lid-y, 100vh) - 100% + var(--word-sink, 0.45) * 1em), 0)',
