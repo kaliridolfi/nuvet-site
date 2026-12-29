@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Instagram } from 'lucide-react';
 import { LINKS } from '../../data/nuvetContent';
@@ -8,6 +9,26 @@ interface ClosingAndFooterProps {
 
 export default function ClosingAndFooter({ onNavigateTarget }: ClosingAndFooterProps) {
   const year = new Date().getFullYear();
+  const monvBadgeRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = monvBadgeRef.current;
+    if (!container || container.dataset.monvBadgeLoaded === 'true') return;
+
+    container.dataset.monvBadgeLoaded = 'true';
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://api.monv.com.br/api/v1/badge/widget.js';
+    script.dataset.badgeToken = '3d4df54237f1f5a49cc1bac7c4594c1eaec5863d7feb55ab';
+    script.dataset.variant = 'compact';
+    script.dataset.theme = 'dark';
+    container.appendChild(script);
+
+    return () => {
+      container.replaceChildren();
+      delete container.dataset.monvBadgeLoaded;
+    };
+  }, []);
 
   return (
     <>
@@ -281,22 +302,29 @@ export default function ClosingAndFooter({ onNavigateTarget }: ClosingAndFooterP
             </nav>
           </div>
 
-          <div className="flex flex-col gap-1.5 pt-7 text-[12.5px] text-[#8293a8] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
-            <p>© {year} NUVET — Gestão Veterinária Inteligente. Todos os direitos reservados.</p>
-            <span aria-hidden="true" className="hidden text-white/25 sm:inline">
-              ·
-            </span>
-            <p>
-              Desenvolvido por{' '}
-              <a
-                href="https://ridolfiweb.com.br"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-[#cbd5e1] underline decoration-white/25 underline-offset-4 transition hover:text-[#00e5be] hover:decoration-[#00e5be]"
-              >
-                RidolfiWEB
-              </a>
-            </p>
+          <div className="flex flex-col gap-5 pt-7 text-[12.5px] text-[#8293a8] lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
+              <p>© {year} NUVET — Gestão Veterinária Inteligente. Todos os direitos reservados.</p>
+              <span aria-hidden="true" className="hidden text-white/25 sm:inline">
+                ·
+              </span>
+              <p>
+                Desenvolvido por{' '}
+                <a
+                  href="https://ridolfiweb.com.br"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#cbd5e1] underline decoration-white/25 underline-offset-4 transition hover:text-[#00e5be] hover:decoration-[#00e5be]"
+                >
+                  RidolfiWEB
+                </a>
+              </p>
+            </div>
+            <div
+              ref={monvBadgeRef}
+              className="flex min-h-[46px] max-w-full items-center lg:shrink-0"
+              aria-label="Selo de monitoramento MONV"
+            />
           </div>
         </div>
       </footer>
