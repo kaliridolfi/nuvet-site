@@ -2,9 +2,13 @@ import { useState } from 'react';
 import {
   ArrowDown,
   ArrowUpRight,
+  Barcode,
   Check,
   Cloud,
+  CreditCard,
+  Landmark,
   MessageCircle,
+  QrCode,
   ShieldCheck,
   Sparkles,
   Users,
@@ -294,6 +298,69 @@ export default function PricingSection({ onScrollToPlan }: PricingSectionProps) 
               </article>
             );
           })}
+        </div>
+
+        {/* Payment Methods Strip (Asaas) */}
+        <div
+          role="region"
+          aria-labelledby="pagamentos-title"
+          className="glass-panel mt-8 rounded-[24px] px-6 py-6"
+        >
+          <div className="flex flex-col items-center gap-5 text-center">
+            <div>
+              <h3
+                id="pagamentos-title"
+                className="flex items-center justify-center gap-2 text-[16px] font-bold text-[#0f172a]"
+              >
+                <Landmark className="h-5 w-5 text-[#007f73]" aria-hidden="true" />
+                Formas de pagamento
+              </h3>
+              <p className="mt-1 text-[13.5px] text-[#55687a]">
+                Pagamentos processados pela Asaas, instituição de pagamento autorizada pelo
+                Banco Central.
+              </p>
+            </div>
+
+            <ul
+              aria-label="Meios de pagamento aceitos"
+              className="flex flex-wrap items-center justify-center gap-2.5"
+            >
+              <li className="glass-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold text-[#0f172a]">
+                <QrCode className="h-4 w-4 text-[#007f73]" aria-hidden="true" />
+                Pix
+              </li>
+              <li className="glass-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold text-[#0f172a]">
+                <Barcode className="h-4 w-4 text-[#087fc2]" aria-hidden="true" />
+                Boleto
+              </li>
+              <li className="glass-chip inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold text-[#0f172a]">
+                <CreditCard className="h-4 w-4 text-[#007f73]" aria-hidden="true" />
+                Cartão de crédito
+              </li>
+            </ul>
+
+            <ul
+              aria-label="Bandeiras de cartão aceitas"
+              className="flex flex-wrap items-center justify-center gap-1.5"
+            >
+              {[
+                'Mastercard',
+                'Visa',
+                'Elo',
+                'Amex',
+                'Diners',
+                'Hipercard',
+                'Discover',
+              ].map((brand) => (
+                <li
+                  key={brand}
+                  className="rounded-md border border-[#0f172a]/10 bg-white/70 px-2.5 py-1 text-[11px] font-bold tracking-wide text-[#334155] uppercase"
+                >
+                  {brand}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         {/* Shared Routine Strip */}
