@@ -281,8 +281,22 @@ export default function ClosingAndFooter({ onNavigateTarget }: ClosingAndFooterP
             </nav>
           </div>
 
-          <div className="pt-7 text-[12.5px] text-[#8293a8]">
+          <div className="flex flex-col gap-1.5 pt-7 text-[12.5px] text-[#8293a8] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
             <p>© {year} NUVET — Gestão Veterinária Inteligente. Todos os direitos reservados.</p>
+            <span aria-hidden="true" className="hidden text-white/25 sm:inline">
+              ·
+            </span>
+            <p>
+              Desenvolvido por{' '}
+              <a
+                href="https://ridolfiweb.com.br"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#cbd5e1] underline decoration-white/25 underline-offset-4 transition hover:text-[#00e5be] hover:decoration-[#00e5be]"
+              >
+                RidolfiWEB
+              </a>
+            </p>
           </div>
         </div>
       </footer>
