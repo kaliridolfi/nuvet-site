@@ -299,6 +299,11 @@ export default function ClosingAndFooter({ onNavigateTarget }: ClosingAndFooterP
                   </a>
                 </li>
               </ul>
+              <div
+                ref={monvBadgeRef}
+                className="mt-5 flex min-h-[46px] max-w-full items-center"
+                aria-label="Selo de monitoramento MONV"
+              />
             </nav>
           </div>
 
@@ -320,11 +325,6 @@ export default function ClosingAndFooter({ onNavigateTarget }: ClosingAndFooterP
                 </a>
               </p>
             </div>
-            <div
-              ref={monvBadgeRef}
-              className="flex min-h-[46px] max-w-full items-center lg:shrink-0"
-              aria-label="Selo de monitoramento MONV"
-            />
           </div>
         </div>
       </footer>
