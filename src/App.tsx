@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import {
   BrowserRouter,
   Navigate,
@@ -14,7 +14,9 @@ import FloatingHeader, {
 } from './components/layout/FloatingHeader';
 import AssistantWidget from './components/chat/AssistantWidget';
 import HomePage from './pages/HomePage';
-import DestaquesPage from './pages/DestaquesPage';
+import { applyRouteSeo } from './lib/seo';
+
+const DestaquesPage = lazy(() => import('./pages/DestaquesPage'));
 
 const LEGACY_DESTAQUES_HASHES = new Set([
   'agenda',
@@ -35,6 +37,10 @@ function AppShell() {
   const [isScrolled, setIsScrolled] = useState(false);
 
   const isDestaques = location.pathname.startsWith('/destaques');
+
+  useEffect(() => {
+    applyRouteSeo(isDestaques ? '/destaques' : '/');
+  }, [isDestaques]);
 
   // Initialize Lenis smooth scroll
   useEffect(() => {
@@ -206,10 +212,12 @@ function AppShell() {
         <Route
           path="/destaques"
           element={
-            <DestaquesPage
-              onNavigateTarget={handleNavigateTarget}
-              onScrollToId={scrollToId}
-            />
+            <Suspense fallback={<div className="min-h-screen bg-[#030a0d]" />}>
+              <DestaquesPage
+                onNavigateTarget={handleNavigateTarget}
+                onScrollToId={scrollToId}
+              />
+            </Suspense>
           }
         />
         <Route path="/destaques.html" element={<Navigate to="/destaques" replace />} />

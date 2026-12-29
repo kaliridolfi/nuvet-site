@@ -47,13 +47,6 @@ export default function DestaquesPage({
   const [activeShortcut, setActiveShortcut] = useState<string>('agenda');
 
   useEffect(() => {
-    document.title = 'Recursos do sistema veterinário | Destaques NUVET';
-    return () => {
-      document.title = 'Sistema de gestão veterinária com IA | NUVET';
-    };
-  }, []);
-
-  useEffect(() => {
     const onScroll = () => {
       const threshold = 160;
       for (const s of SHORTCUTS) {
