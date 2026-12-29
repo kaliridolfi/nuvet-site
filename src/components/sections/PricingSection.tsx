@@ -230,6 +230,7 @@ export default function PricingSection({ onScrollToPlan }: PricingSectionProps) 
 
                   <a
                     href={LINKS.createAccount}
+                    data-track-plan={plan.id ?? plan.name}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={`mt-4 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-2xl text-[13.5px] font-bold transition active:scale-[0.98] ${

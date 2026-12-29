@@ -87,6 +87,8 @@ export default function WhatsAppPhoneSimulator({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onPersonaChange(item.id)}
+                data-track-event="simulador_persona"
+                data-track-item={item.id}
                 className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border px-4.5 text-[13.5px] font-bold transition ${
                   active
                     ? 'border-transparent bg-gradient-to-r from-[#007f73] to-[#087fc2] text-white shadow-md'
