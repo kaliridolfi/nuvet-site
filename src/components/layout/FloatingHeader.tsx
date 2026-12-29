@@ -115,8 +115,8 @@ export default function FloatingHeader({
                 </span>
                 <p className="truncate text-[12px] font-medium sm:text-[12.5px]">
                   <span className="hidden sm:inline">
-                    Avisos automáticos no WhatsApp oficial da Meta — confirme consultas e vacinas sem
-                    trocar o número da clínica.
+                    Avisos automáticos no WhatsApp oficial da Meta — confirme consultas e vacinas direto
+                    pelo WhatsApp.
                   </span>
                   <span className="sm:hidden">Avisos no WhatsApp</span>
                 </p>
